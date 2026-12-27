@@ -12,6 +12,7 @@ import ProjectDetailPage from './pages/ProjectDetailPage.jsx';
 import ClarificationsPage from './pages/ClarificationsPage.jsx';
 import ReportsPage from './pages/ReportsPage.jsx';
 import SettingsPage from './pages/SettingsPage.jsx';
+import ClientPortalPage from './pages/ClientPortalPage.jsx';
 
 export default function App() {
   return (
@@ -21,6 +22,7 @@ export default function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/client-portal/:token" element={<ClientPortalPage />} />
 
       {/* Protected Workspace Routes */}
       <Route

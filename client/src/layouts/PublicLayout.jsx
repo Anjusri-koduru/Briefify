@@ -52,7 +52,7 @@ export default function PublicLayout({ children }) {
             <Logo />
           </Link>
 
-          <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-2">
+          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-2">
             {NAV_LINKS.map((link) => {
               const isActive = activeSection === link.id;
               return (
@@ -60,7 +60,7 @@ export default function PublicLayout({ children }) {
                   key={link.id}
                   href={link.href}
                   onClick={() => handleNavClick(link.id)}
-                  className={`relative px-4 py-2 rounded-xl text-[15px] font-semibold transition-all duration-200 ${
+                  className={`relative whitespace-nowrap px-4 py-2 rounded-xl text-[15px] font-semibold transition-all duration-200 ${
                     isActive
                       ? 'bg-[#EAF5DF] text-[#103D29] ring-1 ring-[#78B943]/40'
                       : 'text-[#155B36] hover:text-[#103D29] hover:bg-[#EAF5DF]/70'
@@ -75,11 +75,11 @@ export default function PublicLayout({ children }) {
             })}
           </nav>
 
-          <div className="hidden md:flex items-center gap-3 shrink-0">
+          <div className="hidden lg:flex items-center gap-3 shrink-0">
             {isAuthenticated ? (
               <Link
                 to="/dashboard"
-                className="px-5 py-2.5 rounded-xl bg-[#155B36] hover:bg-[#103D29] text-white text-[15px] font-semibold transition-colors shadow-sm"
+                className="whitespace-nowrap px-5 py-2.5 rounded-xl bg-[#155B36] hover:bg-[#103D29] text-white text-[15px] font-semibold transition-colors shadow-sm"
               >
                 Go to Workspace
               </Link>
@@ -87,13 +87,13 @@ export default function PublicLayout({ children }) {
               <>
                 <Link
                   to="/login"
-                  className="px-4 py-2.5 rounded-xl text-[15px] font-semibold text-[#103D29] border border-[#155B36]/20 hover:bg-[#EAF5DF] hover:border-[#155B36]/40 transition-colors"
+                  className="whitespace-nowrap px-4 py-2.5 rounded-xl text-[15px] font-semibold text-[#103D29] border border-[#155B36]/20 hover:bg-[#EAF5DF] hover:border-[#155B36]/40 transition-colors"
                 >
                   Login
                 </Link>
                 <Link
                   to="/register"
-                  className="px-5 py-2.5 rounded-xl bg-[#78B943] hover:bg-[#67a336] text-[#103D29] text-[15px] font-bold transition-colors shadow-sm"
+                  className="whitespace-nowrap px-5 py-2.5 rounded-xl bg-[#78B943] hover:bg-[#67a336] text-[#103D29] text-[15px] font-bold transition-colors shadow-sm"
                 >
                   Get Started
                 </Link>
@@ -104,7 +104,7 @@ export default function PublicLayout({ children }) {
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            className="md:hidden p-2 rounded-xl text-[#103D29] hover:bg-[#EAF5DF] transition-colors"
+            className="lg:hidden p-2 rounded-xl text-[#103D29] hover:bg-[#EAF5DF] transition-colors"
             aria-label="Toggle navigation menu"
           >
             {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -112,7 +112,7 @@ export default function PublicLayout({ children }) {
         </div>
 
         {mobileOpen && (
-          <div className="md:hidden border-t border-[#155B36]/15 bg-white px-4 py-4 space-y-2 shadow-lg animate-fade-in">
+          <div className="lg:hidden border-t border-[#155B36]/15 bg-white px-4 py-4 space-y-2 shadow-lg animate-fade-in">
             {NAV_LINKS.map((link) => {
               const isActive = activeSection === link.id;
               return (

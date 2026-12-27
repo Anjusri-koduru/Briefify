@@ -14,6 +14,7 @@ import {
 import authRoutes from './routes/authRoutes.js';
 import projectRoutes from './routes/projectRoutes.js';
 import analysisRoutes from './routes/analysisRoutes.js';
+import clientPortalRoutes from './routes/clientPortalRoutes.js';
 import { sendSuccess } from './utils/apiResponse.js';
 
 export const app = express();
@@ -129,6 +130,7 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/analysis', analysisRoutes);
+app.use('/api/client-portal', clientPortalRoutes);
 
 // 404 Handler
 app.use(notFoundHandler);

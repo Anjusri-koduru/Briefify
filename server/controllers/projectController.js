@@ -3,7 +3,14 @@ import { Revision } from '../models/Revision.js';
 import { sendSuccess, sendError } from '../utils/apiResponse.js';
 import { buildProjectSnapshot, computeChangeSummary } from '../utils/diffHelper.js';
 
-export async function recordRevisionSnapshot(project, userId, previousData, note = '', isApprovedSnapshot = false) {
+export async function recordRevisionSnapshot(
+  project,
+  userId,
+  previousData,
+  note = '',
+  isApprovedSnapshot = false,
+  actor = null
+) {
   const nextVersion = (project.currentVersion || 0) + 1;
   const currentData = buildProjectSnapshot(project);
   const changeSummary = computeChangeSummary(previousData, currentData);
@@ -17,6 +24,8 @@ export async function recordRevisionSnapshot(project, userId, previousData, note
     changeSummary,
     note,
     isApprovedSnapshot,
+    updatedBy: actor || { userId, name: 'Workspace Owner', role: 'owner' },
+    overallImpact: changeSummary.overallImpact || 'None',
   });
 
   project.currentVersion = nextVersion;
@@ -59,6 +68,8 @@ export async function createProject(req, res, next) {
       },
       note: 'Initial draft creation',
       isApprovedSnapshot: false,
+      updatedBy: { userId: req.user._id, name: req.user.name || 'Workspace Owner', role: 'owner' },
+      overallImpact: 'Low',
     });
 
     return sendSuccess(res, {
@@ -241,7 +252,14 @@ export async function updateProject(req, res, next) {
       }
     }
 
-    await recordRevisionSnapshot(project, req.user._id, previousSnapshot, editNote || 'Project details updated');
+    await recordRevisionSnapshot(
+      project,
+      req.user._id,
+      previousSnapshot,
+      editNote || 'Project details updated',
+      false,
+      { userId: req.user._id, name: req.user.name || 'Workspace Owner', role: 'owner' }
+    );
     await project.save();
 
     return sendSuccess(res, {

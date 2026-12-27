@@ -42,6 +42,16 @@ const revisionSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    updatedBy: {
+      userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+      name: { type: String, default: 'Workspace Owner' },
+      role: { type: String, enum: ['owner', 'client'], default: 'owner' },
+    },
+    overallImpact: {
+      type: String,
+      enum: ['Low', 'Medium', 'High', 'None'],
+      default: 'None',
+    },
   },
   {
     timestamps: { createdAt: true, updatedAt: false },

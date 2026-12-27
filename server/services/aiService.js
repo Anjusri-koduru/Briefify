@@ -1,7 +1,7 @@
 import crypto from 'crypto';
-import { GoogleGenAI } from '@google/genai';
 import { env } from '../config/env.js';
 import { quoteExistsInSource, normalizeText, runRuleBasedAnalysis } from './ruleBasedAnalyzer.js';
+import { generateGeminiJson } from './geminiClient.js';
 
 function makeId(prefix) {
   return `${prefix}_${crypto.randomBytes(4).toString('hex')}`;
@@ -391,49 +391,16 @@ export async function analyzeProjectRequest({ originalRequest, projectName, cate
     return runRuleBasedAnalysis(originalRequest, projectName, category);
   }
 
-  const candidateModels = Array.from(
-    new Set([env.geminiModel, 'gemini-3.8-flash', 'gemini-flash-latest'].filter(Boolean))
-  );
-
-  let lastError = null;
-  const ai = new GoogleGenAI({ apiKey: env.geminiApiKey });
   const prompt = buildGeminiPrompt({ projectName, category, originalRequest });
 
-  for (const modelName of candidateModels) {
-    try {
-      const response = await ai.models.generateContent({
-        model: modelName,
-        contents: prompt,
-        config: {
-          temperature: 0.1,
-          responseMimeType: 'application/json',
-        },
-      });
-
-      const text = response?.text || '';
-      if (!text.trim()) {
-        throw new Error('Gemini returned an empty response.');
-      }
-
-      const parsed = extractJsonBlock(text);
-      return sanitizeAiPayload(parsed, originalRequest, modelName);
-    } catch (err) {
-      lastError = err;
-      const msg = String(err?.message || '');
-      // Do not retry other models on invalid API key or quota exhaustion
-      if (
-        err?.status === 401 ||
-        err?.status === 403 ||
-        /API_KEY_INVALID|invalid api key|permission denied/i.test(msg)
-      ) {
-        break;
-      }
-      console.error(`[AI SERVICE] Gemini model "${modelName}" failed:`, msg.replace(/AIza[0-9A-Za-z\-_]+/g, '[REDACTED]'));
-    }
+  try {
+    const { text, modelName } = await generateGeminiJson(prompt, { timeoutMs: 15000, temperature: 0.1 });
+    const parsed = extractJsonBlock(text);
+    return sanitizeAiPayload(parsed, originalRequest, modelName);
+  } catch (lastError) {
+    const safeReason = formatSafeGeminiError(lastError);
+    const fallback = runRuleBasedAnalysis(originalRequest, projectName, category);
+    fallback.analysis.notice = `Rule-Based Fallback Mode — Gemini API unavailable: ${safeReason} Results below were extracted conservatively using deterministic rules so no requirements are invented or lost.`;
+    return fallback;
   }
-
-  const safeReason = formatSafeGeminiError(lastError);
-  const fallback = runRuleBasedAnalysis(originalRequest, projectName, category);
-  fallback.analysis.notice = `Rule-Based Fallback Mode — Gemini API unavailable: ${safeReason} Results below were extracted conservatively using deterministic rules so no requirements are invented or lost.`;
-  return fallback;
 }

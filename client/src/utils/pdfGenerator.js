@@ -102,9 +102,9 @@ export function exportBriefToPdf(project) {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9.5);
   doc.setTextColor(...TEXT_DARK);
-  doc.text(String(project.projectName || '').slice(0, 26), margin + 14, y + 36);
-  doc.text(String(project.category || '').slice(0, 22), margin + 170, y + 36);
-  doc.text(String(project.clientName || 'To Be Confirmed').slice(0, 18), margin + 305, y + 36);
+  doc.text(String(project.projectName || '').slice(0, 32), margin + 14, y + 36);
+  doc.text(String(project.category || '').slice(0, 24), margin + 170, y + 36);
+  doc.text(String(project.clientName || 'To Be Confirmed').slice(0, 20), margin + 305, y + 36);
   doc.text(String(project.brief?.approvalStatus || 'Pending Review'), margin + 415, y + 36);
   y += 68;
 
@@ -153,6 +153,7 @@ export function exportBriefToPdf(project) {
         c.sourceQuote ? `"${c.sourceQuote}"` : 'Added manually',
       ]),
       theme: 'striped',
+      rowPageBreak: 'avoid',
       headStyles: { fillColor: [22, 101, 52], fontSize: 8.5 },
       bodyStyles: { fontSize: 8.2, textColor: TEXT_DARK, cellPadding: 6 },
       columnStyles: { 0: { cellWidth: 190 }, 1: { cellWidth: 90 } },
@@ -175,6 +176,7 @@ export function exportBriefToPdf(project) {
         `${u.whyUnclear || ''}\nNeeded: ${u.informationNeeded || ''}`.trim(),
       ]),
       theme: 'striped',
+      rowPageBreak: 'avoid',
       headStyles: { fillColor: [180, 83, 9], fontSize: 8.5 },
       bodyStyles: { fontSize: 8.2, textColor: TEXT_DARK, cellPadding: 6 },
       columnStyles: { 0: { cellWidth: 120 }, 1: { cellWidth: 155 } },
@@ -193,6 +195,7 @@ export function exportBriefToPdf(project) {
       head: [['Missing Field', 'Category', 'Why It Matters']],
       body: missing.map((m) => [m.field, m.category || 'Scope', m.whyItMatters || 'To Be Confirmed']),
       theme: 'striped',
+      rowPageBreak: 'avoid',
       headStyles: { fillColor: [185, 28, 28], fontSize: 8.5 },
       bodyStyles: { fontSize: 8.2, textColor: TEXT_DARK, cellPadding: 6 },
       columnStyles: { 0: { cellWidth: 150 }, 1: { cellWidth: 95 } },
@@ -216,6 +219,7 @@ export function exportBriefToPdf(project) {
         q.answerStatus || 'Pending',
       ]),
       theme: 'striped',
+      rowPageBreak: 'avoid',
       headStyles: { fillColor: DARK_GREEN, fontSize: 8.5 },
       bodyStyles: { fontSize: 8.2, textColor: TEXT_DARK, cellPadding: 6 },
       columnStyles: { 0: { cellWidth: 58 }, 2: { cellWidth: 115 }, 3: { cellWidth: 68 } },
@@ -238,6 +242,7 @@ export function exportBriefToPdf(project) {
         a.resolved ? 'Resolved' : 'Recorded',
       ]),
       theme: 'striped',
+      rowPageBreak: 'avoid',
       headStyles: { fillColor: DARK_GREEN, fontSize: 8.5 },
       bodyStyles: { fontSize: 8.2, textColor: TEXT_DARK, cellPadding: 6 },
       columnStyles: { 2: { cellWidth: 68 } },
@@ -261,6 +266,7 @@ export function exportBriefToPdf(project) {
         d.sourceEvidence ? `"${d.sourceEvidence}"` : 'To Be Confirmed / Suggested',
       ]),
       theme: 'striped',
+      rowPageBreak: 'avoid',
       headStyles: { fillColor: DARK_GREEN, fontSize: 8.5 },
       bodyStyles: { fontSize: 8.1, textColor: TEXT_DARK, cellPadding: 6 },
       columnStyles: { 1: { cellWidth: 85 }, 2: { cellWidth: 68 } },
@@ -316,4 +322,203 @@ export function exportBriefToPdf(project) {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
   doc.save(`${safeFileName}-requirements-brief.pdf`);
+}
+
+export function exportScopeChangePdf(project, report) {
+  if (!project || !report) return;
+
+  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const margin = 42;
+  const contentWidth = pageWidth - margin * 2;
+  let y = 0;
+
+  const ensureSpace = (needed = 60) => {
+    if (y + needed > pageHeight - 54) {
+      doc.addPage();
+      y = 56;
+    }
+  };
+
+  const addSectionTitle = (title, accent = DARK_GREEN) => {
+    ensureSpace(44);
+    y += 12;
+    doc.setFillColor(...accent);
+    doc.rect(margin, y, 4, 18, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12);
+    doc.setTextColor(...DEEP_GREEN);
+    doc.text(title, margin + 12, y + 13);
+    y += 28;
+  };
+
+  // Header Banner
+  doc.setFillColor(...DEEP_GREEN);
+  doc.rect(0, 0, pageWidth, 114, 'F');
+  doc.setFillColor(...PRIMARY_GREEN);
+  doc.rect(0, 110, pageWidth, 4, 'F');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(20);
+  doc.setTextColor(255, 255, 255);
+  doc.text('Briefify AI — Scope Change Report', margin, 42);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(11);
+  doc.setTextColor(...LIGHT_GREEN);
+  // Replace non-Latin-1 arrows (→) so built-in Helvetica renders crisply without garbled glyphs
+  const pdfSafeTitle = String(report.title || `v${report.fromVersion} to v${report.toVersion}`)
+    .replace(/→/g, 'to')
+    .replace(/—/g, '-');
+  doc.text(pdfSafeTitle, margin, 68);
+
+  doc.setFontSize(9);
+  doc.setTextColor(220, 235, 224);
+  doc.text(
+    `Project: ${project.projectName}   |   Overall Impact (Estimate): ${report.overallImpact}   |   Generated: ${formatDate(report.createdAt, true)}`,
+    margin,
+    92
+  );
+
+  y = 136;
+
+  // Notice box
+  doc.setFillColor(...LIGHT_GREEN);
+  doc.roundedRect(margin, y, contentWidth, 40, 6, 6, 'F');
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8.5);
+  doc.setTextColor(...DARK_GREEN);
+  const noticeLines = doc.splitTextToSize(
+    report.analysisNotice || 'All impact assessments are estimates — not confirmed commitments.',
+    contentWidth - 24
+  );
+  doc.text(noticeLines.slice(0, 2), margin + 12, y + 16);
+  y += 54;
+
+  // Summary Table
+  const diff = report.diffDetails || {};
+  autoTable(doc, {
+    startY: y,
+    margin: { left: margin, right: margin },
+    head: [['Previous Version', 'Current Version', 'Added', 'Removed', 'Modified', 'Unchanged']],
+    body: [[
+      `v${report.fromVersion}`,
+      `v${report.toVersion}`,
+      (diff.added || []).length,
+      (diff.removed || []).length,
+      (diff.modified || []).length,
+      (diff.unchanged || []).length,
+    ]],
+    theme: 'grid',
+    headStyles: { fillColor: DARK_GREEN, halign: 'center', fontSize: 8.5 },
+    bodyStyles: { halign: 'center', fontStyle: 'bold', fontSize: 9.5, textColor: DEEP_GREEN },
+  });
+  y = doc.lastAutoTable.finalY + 12;
+
+  // Added / Removed / Modified Requirements
+  addSectionTitle('1. Detected Requirement Changes');
+  const changeRows = [
+    ...(diff.added || []).map((a) => ['Added', a.section || 'Requirement', a.label, a.detail || '']),
+    ...(diff.removed || []).map((r) => ['Removed', r.section || 'Requirement', r.label, r.detail || '']),
+    ...(diff.modified || []).map((m) => [
+      'Modified',
+      m.section || 'Requirement',
+      m.label,
+      `Updated between v${report.fromVersion} and v${report.toVersion}`,
+    ]),
+  ];
+  if (changeRows.length > 0) {
+    autoTable(doc, {
+      startY: y,
+      margin: { left: margin, right: margin },
+      head: [['Change', 'Section', 'Item', 'Summary']],
+      body: changeRows,
+      theme: 'striped',
+      headStyles: { fillColor: DARK_GREEN, fontSize: 8.5 },
+      bodyStyles: { fontSize: 8, textColor: TEXT_DARK, cellPadding: 5 },
+      columnStyles: { 0: { cellWidth: 56 }, 1: { cellWidth: 110 } },
+    });
+    y = doc.lastAutoTable.finalY + 10;
+  } else {
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.5);
+    doc.setTextColor(...TEXT_MUTED);
+    doc.text('No requirement changes detected between the compared revisions.', margin, y);
+    y += 18;
+  }
+
+  // Impact Assessment
+  addSectionTitle('2. Scope Impact Assessment (AI Estimates)');
+  autoTable(doc, {
+    startY: y,
+    margin: { left: margin, right: margin },
+    head: [['Category', 'Severity', 'Explanation', 'Recommended Action']],
+    body: (report.impacts || []).map((imp) => [
+      imp.category,
+      imp.severity,
+      imp.explanation,
+      imp.recommendedAction || '—',
+    ]),
+    theme: 'striped',
+    headStyles: { fillColor: DARK_GREEN, fontSize: 8.5 },
+    bodyStyles: { fontSize: 8, textColor: TEXT_DARK, cellPadding: 5 },
+    columnStyles: { 0: { cellWidth: 110 }, 1: { cellWidth: 55 } },
+  });
+  y = doc.lastAutoTable.finalY + 10;
+
+  // Risks, Recommendations & Items Requiring Approval
+  ensureSpace(140);
+  addSectionTitle('3. Risks, Recommendations & Client Approval Items');
+  const addList = (heading, items) => {
+    ensureSpace(32);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9.5);
+    doc.setTextColor(...DARK_GREEN);
+    doc.text(heading, margin, y);
+    y += 14;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(...TEXT_DARK);
+    if (!items || items.length === 0) {
+      doc.text('None identified.', margin + 8, y);
+      y += 14;
+      return;
+    }
+    for (const item of items) {
+      const lines = doc.splitTextToSize(`• ${item}`, contentWidth - 12);
+      for (const line of lines) {
+        ensureSpace(14);
+        doc.text(line, margin + 8, y);
+        y += 12.5;
+      }
+    }
+    y += 6;
+  };
+
+  addList('Potential Risks:', report.risks);
+  addList('Recommended Actions:', report.recommendations);
+  addList('Items Requiring Client Approval:', report.itemsRequiringApproval);
+  if (report.customNotes) {
+    addList('Additional Notes:', [report.customNotes]);
+  }
+
+  // Footers
+  const totalPages = doc.getNumberOfPages();
+  for (let i = 1; i <= totalPages; i += 1) {
+    doc.setPage(i);
+    doc.setDrawColor(220, 226, 222);
+    doc.line(margin, pageHeight - 36, pageWidth - margin, pageHeight - 36);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.setTextColor(...TEXT_MUTED);
+    doc.text('Briefify AI — Scope Change Report (Estimates, Not Commitments)', margin, pageHeight - 22);
+    doc.text(`Page ${i} of ${totalPages}`, pageWidth - margin - 52, pageHeight - 22);
+  }
+
+  const safeName = (project.projectName || 'briefify')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+  doc.save(`${safeName}-scope-change-v${report.fromVersion}-to-v${report.toVersion}.pdf`);
 }

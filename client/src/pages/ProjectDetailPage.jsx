@@ -12,6 +12,9 @@ import {
   History,
   Loader2,
   ShieldCheck,
+  Share2,
+  Gauge,
+  GitCompare,
 } from 'lucide-react';
 import DashboardLayout from '../layouts/DashboardLayout.jsx';
 import LoadingState from '../components/LoadingState.jsx';
@@ -24,6 +27,9 @@ import BriefEditor from '../components/BriefEditor.jsx';
 import DeliverablesPanel from '../components/DeliverablesPanel.jsx';
 import RevisionHistory from '../components/RevisionHistory.jsx';
 import FinalReviewModal from '../components/FinalReviewModal.jsx';
+import ClientCollaborationPanel from '../components/ClientCollaborationPanel.jsx';
+import ValidationDashboard from '../components/ValidationDashboard.jsx';
+import ScopeChangePanel from '../components/ScopeChangePanel.jsx';
 import { projectService } from '../services/projectService.js';
 import { useToast } from '../context/ToastContext.jsx';
 import { exportBriefToPdf } from '../utils/pdfGenerator.js';
@@ -31,10 +37,13 @@ import { buildBriefPlainText, copyTextToClipboard } from '../utils/formatters.js
 
 const TABS = [
   { id: 'analysis', label: 'Analysis', icon: ClipboardList },
+  { id: 'validation', label: 'Advanced Validation', icon: Gauge },
   { id: 'questions', label: 'Questions', icon: HelpCircle },
   { id: 'clarifications', label: 'Clarifications', icon: MessageSquareText },
+  { id: 'collaboration', label: 'Client Collaboration', icon: Share2 },
   { id: 'brief', label: 'Brief Document', icon: FileText },
   { id: 'deliverables', label: 'Deliverables', icon: ListChecks },
+  { id: 'scope-changes', label: 'Scope Change Analysis', icon: GitCompare },
   { id: 'revisions', label: 'Revisions', icon: History },
 ];
 
@@ -339,7 +348,11 @@ export default function ProjectDetailPage() {
                   ? (project.questions || []).filter((q) => q.answerStatus === 'Pending').length
                   : tabId === 'clarifications'
                     ? (project.answers || []).length
-                    : null;
+                    : tabId === 'collaboration'
+                      ? (project.ownerNotifications || []).filter((n) => !n.read).length
+                      : tabId === 'validation'
+                        ? (project.validation?.conflicts || []).filter((c) => c.resolutionStatus === 'Unresolved').length
+                        : null;
 
               return (
                 <button
@@ -356,7 +369,7 @@ export default function ProjectDetailPage() {
                   <span>{label}</span>
                   {badge > 0 && (
                     <span
-                      className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                      className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                         activeTab === tabId
                           ? 'bg-[#78B943] text-[#103D29]'
                           : 'bg-[#EAF5DF] text-[#155B36]'
@@ -422,6 +435,24 @@ export default function ProjectDetailPage() {
               onCreateCheckpoint={handleCreateCheckpoint}
               loading={revisionsLoading}
             />
+          )}
+
+          {activeTab === 'collaboration' && (
+            <ClientCollaborationPanel
+              project={project}
+              onProjectRefresh={loadProject}
+            />
+          )}
+
+          {activeTab === 'validation' && (
+            <ValidationDashboard
+              project={project}
+              onProjectRefresh={loadProject}
+            />
+          )}
+
+          {activeTab === 'scope-changes' && (
+            <ScopeChangePanel project={project} />
           )}
 
           <FinalReviewModal

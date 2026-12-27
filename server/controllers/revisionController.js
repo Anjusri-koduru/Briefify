@@ -59,6 +59,8 @@ export async function createRevision(req, res, next) {
       changeSummary,
       note: (req.body.note || 'Manual revision checkpoint created').trim(),
       isApprovedSnapshot: false,
+      updatedBy: { userId: req.user._id, name: req.user.name || 'Workspace Owner', role: 'owner' },
+      overallImpact: changeSummary.overallImpact || 'None',
     });
 
     project.currentVersion = nextVersion;
