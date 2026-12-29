@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import Logo from '../components/Logo.jsx';
+import DemoCredentialsPopover from '../components/DemoCredentialsPopover.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 const NAV_LINKS = [
@@ -47,12 +48,12 @@ export default function PublicLayout({ children }) {
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#103D29]">
       <header className="sticky top-0 z-40 bg-white border-b border-[#155B36]/15 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-3 xl:gap-6">
           <Link to="/" onClick={() => setActiveSection('home')} className="shrink-0">
             <Logo />
           </Link>
 
-          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-2">
+          <nav aria-label="Primary navigation" className="hidden xl:flex items-center gap-1.5">
             {NAV_LINKS.map((link) => {
               const isActive = activeSection === link.id;
               return (
@@ -60,7 +61,7 @@ export default function PublicLayout({ children }) {
                   key={link.id}
                   href={link.href}
                   onClick={() => handleNavClick(link.id)}
-                  className={`relative whitespace-nowrap px-4 py-2 rounded-xl text-[15px] font-semibold transition-all duration-200 ${
+                  className={`relative whitespace-nowrap px-3.5 py-2 rounded-xl text-[15px] font-semibold transition-all duration-200 ${
                     isActive
                       ? 'bg-[#EAF5DF] text-[#103D29] ring-1 ring-[#78B943]/40'
                       : 'text-[#155B36] hover:text-[#103D29] hover:bg-[#EAF5DF]/70'
@@ -68,51 +69,55 @@ export default function PublicLayout({ children }) {
                 >
                   {link.label}
                   {isActive && (
-                    <span className="absolute left-4 right-4 -bottom-[1px] h-[2.5px] rounded-full bg-[#78B943]" />
+                    <span className="absolute left-3.5 right-3.5 -bottom-[1px] h-[2.5px] rounded-full bg-[#78B943]" />
                   )}
                 </a>
               );
             })}
           </nav>
 
-          <div className="hidden lg:flex items-center gap-3 shrink-0">
-            {isAuthenticated ? (
-              <Link
-                to="/dashboard"
-                className="whitespace-nowrap px-5 py-2.5 rounded-xl bg-[#155B36] hover:bg-[#103D29] text-white text-[15px] font-semibold transition-colors shadow-sm"
-              >
-                Go to Workspace
-              </Link>
-            ) : (
-              <>
-                <Link
-                  to="/login"
-                  className="whitespace-nowrap px-4 py-2.5 rounded-xl text-[15px] font-semibold text-[#103D29] border border-[#155B36]/20 hover:bg-[#EAF5DF] hover:border-[#155B36]/40 transition-colors"
-                >
-                  Login
-                </Link>
-                <Link
-                  to="/register"
-                  className="whitespace-nowrap px-5 py-2.5 rounded-xl bg-[#78B943] hover:bg-[#67a336] text-[#103D29] text-[15px] font-bold transition-colors shadow-sm"
-                >
-                  Get Started
-                </Link>
-              </>
-            )}
-          </div>
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <DemoCredentialsPopover />
 
-          <button
-            type="button"
-            onClick={() => setMobileOpen((v) => !v)}
-            className="lg:hidden p-2 rounded-xl text-[#103D29] hover:bg-[#EAF5DF] transition-colors"
-            aria-label="Toggle navigation menu"
-          >
-            {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
+            <div className="hidden xl:flex items-center gap-2.5 shrink-0">
+              {isAuthenticated ? (
+                <Link
+                  to="/dashboard"
+                  className="whitespace-nowrap px-4 py-2 rounded-xl bg-[#155B36] hover:bg-[#103D29] text-white text-[15px] font-semibold transition-colors shadow-sm"
+                >
+                  Go to Workspace
+                </Link>
+              ) : (
+                <>
+                  <Link
+                    to="/login"
+                    className="whitespace-nowrap px-4 py-2 rounded-xl text-[15px] font-semibold text-[#103D29] border border-[#155B36]/20 hover:bg-[#EAF5DF] hover:border-[#155B36]/40 transition-colors"
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    to="/register"
+                    className="whitespace-nowrap px-4 py-2 rounded-xl bg-[#78B943] hover:bg-[#67a336] text-[#103D29] text-[15px] font-bold transition-colors shadow-sm"
+                  >
+                    Get Started
+                  </Link>
+                </>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setMobileOpen((v) => !v)}
+              className="xl:hidden p-2 rounded-xl text-[#103D29] hover:bg-[#EAF5DF] transition-colors"
+              aria-label="Toggle navigation menu"
+            >
+              {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
+          </div>
         </div>
 
         {mobileOpen && (
-          <div className="lg:hidden border-t border-[#155B36]/15 bg-white px-4 py-4 space-y-2 shadow-lg animate-fade-in">
+          <div className="xl:hidden border-t border-[#155B36]/15 bg-white px-4 py-4 space-y-2 shadow-lg animate-fade-in">
             {NAV_LINKS.map((link) => {
               const isActive = activeSection === link.id;
               return (
